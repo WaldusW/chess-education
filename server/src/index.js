@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import authRoutes from './modules/auth/routes.js';
 import lessonRoutes from './modules/lessons/routes.js';
 import assignmentRoutes from './modules/assignments/routes.js';
+import userRoutes from './modules/users/routes.js';
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/lessons', lessonRoutes);
 app.use('/api/assignments', assignmentRoutes);
+app.use('/api/users', userRoutes);
 
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 
