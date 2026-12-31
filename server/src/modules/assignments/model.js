@@ -1,18 +1,29 @@
 import { randomUUID } from 'node:crypto';
-
-const assignments = new Map(); // id -> { id, student_id, lesson_id, assigned_at }
+import { pool } from '../../db/pool.js';
 
 export const AssignmentModel = {
   async create({ student_id, lesson_id }) {
     const id = randomUUID();
-    const assignment = { id, student_id, lesson_id, assigned_at: new Date().toISOString() };
-    assignments.set(id, assignment);
-    return assignment;
+    await pool.query(
+      'INSERT INTO assignments (id, student_id, lesson_id) VALUES (?, ?, ?)',
+      [id, student_id, lesson_id]
+    );
+    return { id, student_id, lesson_id };
   },
+
   async findByStudent(student_id) {
-    return [...assignments.values()].filter(a => a.student_id === student_id);
+    const [rows] = await pool.query(
+      'SELECT * FROM assignments WHERE student_id = ? ORDER BY assigned_at DESC',
+      [student_id]
+    );
+    return rows;
   },
+
   async findByLesson(lesson_id) {
-    return [...assignments.values()].filter(a => a.lesson_id === lesson_id);
-  }
+    const [rows] = await pool.query(
+      'SELECT * FROM assignments WHERE lesson_id = ?',
+      [lesson_id]
+    );
+    return rows;
+  },
 };
