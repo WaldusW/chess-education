@@ -1,26 +1,34 @@
-// In-memory store. Replace with Postgres queries later — same function signatures.
 import { randomUUID } from 'node:crypto';
-
-const users = new Map(); // id -> user
+import { pool } from '../../db/pool.js';
 
 export const UserModel = {
   async findByEmail(email) {
-    for (const u of users.values()) if (u.email === email) return u;
-    return null;
+    const [rows] = await pool.query(
+      'SELECT * FROM users WHERE email = ? LIMIT 1',
+      [email]
+    );
+    return rows[0] || null;
   },
+
   async findById(id) {
-    return users.get(id) || null;
+    const [rows] = await pool.query(
+      'SELECT * FROM users WHERE id = ? LIMIT 1',
+      [id]
+    );
+    return rows[0] || null;
   },
+
   async create({ email, passwordHash, role = 'student', locale = 'en' }) {
     const id = randomUUID();
-    const user = {
-      id, email, passwordHash, role, locale,
-      xp: 0, level: 1, title: 'Little Pawn',
-      createdAt: new Date().toISOString(),
-    };
-    users.set(id, user);
-    return user;
+    await pool.query(
+      'INSERT INTO users (id, email, password_hash, role, locale) VALUES (?, ?, ?, ?, ?)',
+      [id, email, passwordHash, role, locale]
+    );
+    return this.findById(id);
   },
-  // test helper — remove before prod
-  _all: () => [...users.values()],
+
+  async count() {
+    const [rows] = await pool.query('SELECT COUNT(*) AS cnt FROM users');
+    return rows[0].cnt;
+  },
 };

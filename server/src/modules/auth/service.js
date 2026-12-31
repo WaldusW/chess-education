@@ -15,8 +15,13 @@ function signToken(user) {
 
 function publicUser(u) {
   return {
-    id: u.id, email: u.email, role: u.role, locale: u.locale,
-    xp: u.xp, level: u.level, title: u.title,
+    id: u.id,
+    email: u.email,
+    role: u.role,
+    locale: u.locale,
+    xp: u.xp,
+    level: u.level,
+    title: u.title,
   };
 }
 
@@ -28,17 +33,16 @@ export const AuthService = {
       err.status = 409; err.expose = true; throw err;
     }
     const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
-    // first ever user becomes admin — handy for bootstrapping
-    const role = UserModel._all().length === 0 ? 'admin' : 'student';
+    const total = await UserModel.count();
+    const role = Number(total) === 0 ? 'admin' : 'student';
     const user = await UserModel.create({ email, passwordHash, role, locale });
     return { token: signToken(user), user: publicUser(user) };
   },
 
   async login({ email, password }) {
     const user = await UserModel.findByEmail(email);
-    // Always run a hash comparison to avoid timing leaks
     const ok = user
-      ? await bcrypt.compare(password, user.passwordHash)
+      ? await bcrypt.compare(password, user.password_hash)
       : await bcrypt.compare(password, '$2a$12$invalidinvalidinvalidinvalidinvalidinvalidinvalidin');
     if (!user || !ok) {
       const err = new Error('Invalid email or password');

@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import authRoutes from './modules/auth/routes.js';
+import lessonRoutes from './modules/lessons/routes.js';
+import assignmentRoutes from './modules/assignments/routes.js';
 
 const app = express();
 
@@ -12,11 +14,11 @@ app.use(express.json({ limit: '1mb' }));
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 
 app.use('/api/auth', authRoutes);
+app.use('/api/lessons', lessonRoutes);
+app.use('/api/assignments', assignmentRoutes);
 
-// 404
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 
-// Error handler — never leak stack traces in production
 app.use((err, _req, res, _next) => {
   console.error(err);
   const status = err.status || 500;
